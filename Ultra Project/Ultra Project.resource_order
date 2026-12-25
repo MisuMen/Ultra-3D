@@ -1,0 +1,8 @@
+{
+  "FolderOrderSettings":[],
+  "ResourceOrderSettings":[
+    {"name":"obj_System","order":2,"path":"objects/obj_System/obj_System.yy",},
+    {"name":"__U3D","order":1,"path":"scripts/__U3D/__U3D.yy",},
+    {"name":"sprTX","order":3,"path":"sprites/sprTX/sprTX.yy",},
+  ],
+}
