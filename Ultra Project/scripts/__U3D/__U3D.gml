@@ -134,7 +134,7 @@ function u3d_model() constructor {
     
     static start = function() {
         open = true;
-        vertex_begin(index,mf_max);
+        vertex_begin(index,mf_mid);
     }
     
     static vertex = function(x,y,z,u,v,nx,ny,nz) {
@@ -187,7 +187,7 @@ function u3d_model() constructor {
         vertex_end(index);
     
         var new_index = vertex_create_buffer();
-        vertex_begin(index,format);
+        vertex_begin(new_index,format);
         
         var copy = buffer_create_from_vertex_buffer(index,buffer_fixed,1);
         
@@ -208,14 +208,14 @@ function u3d_model() constructor {
 			var cb1 = buffer_read(copy,buffer_u8);
 			var cc1 = buffer_read(copy,buffer_u8);
 			var cd1 = buffer_read(copy,buffer_u8);
-            var r1 = buffer_read(copy,buffer_f32);
-            var m1 = buffer_read(copy,buffer_f32);
-            var g1 = buffer_read(copy,buffer_f32);
-            var s1 = buffer_read(copy,buffer_f32);
-			var ra1 = buffer_read(copy,buffer_f32);
-            var rb1 = buffer_read(copy,buffer_f32);
-            var rc1 = buffer_read(copy,buffer_f32);
-            var rd1 = buffer_read(copy,buffer_f32);
+            //var r1 = buffer_read(copy,buffer_f32);
+            //var m1 = buffer_read(copy,buffer_f32);
+            //var g1 = buffer_read(copy,buffer_f32);
+            //var s1 = buffer_read(copy,buffer_f32);
+			//var ra1 = buffer_read(copy,buffer_f32);
+            //var rb1 = buffer_read(copy,buffer_f32);
+            //var rc1 = buffer_read(copy,buffer_f32);
+            //var rd1 = buffer_read(copy,buffer_f32);
             
             var x2 = buffer_read(copy,buffer_f32);
             var y2 = buffer_read(copy,buffer_f32);
@@ -229,14 +229,14 @@ function u3d_model() constructor {
 			var cb2 = buffer_read(copy,buffer_u8);
 			var cc2 = buffer_read(copy,buffer_u8);
 			var cd2 = buffer_read(copy,buffer_u8);
-            var r2 = buffer_read(copy,buffer_f32);
-            var m2 = buffer_read(copy,buffer_f32);
-            var g2 = buffer_read(copy,buffer_f32);
-            var s2 = buffer_read(copy,buffer_f32);
-			var ra2 = buffer_read(copy,buffer_f32);
-            var rb2 = buffer_read(copy,buffer_f32);
-            var rc2 = buffer_read(copy,buffer_f32);
-            var rd2 = buffer_read(copy,buffer_f32);
+            //var r2 = buffer_read(copy,buffer_f32);
+            //var m2 = buffer_read(copy,buffer_f32);
+            //var g2 = buffer_read(copy,buffer_f32);
+            //var s2 = buffer_read(copy,buffer_f32);
+			//var ra2 = buffer_read(copy,buffer_f32);
+            //var rb2 = buffer_read(copy,buffer_f32);
+            //var rc2 = buffer_read(copy,buffer_f32);
+            //var rd2 = buffer_read(copy,buffer_f32);
             
             var x3 = buffer_read(copy,buffer_f32);
             var y3 = buffer_read(copy,buffer_f32);
@@ -250,14 +250,14 @@ function u3d_model() constructor {
 			var cb3 = buffer_read(copy,buffer_u8);
 			var cc3 = buffer_read(copy,buffer_u8);
 			var cd3 = buffer_read(copy,buffer_u8);
-            var r3 = buffer_read(copy,buffer_f32);
-            var m3 = buffer_read(copy,buffer_f32);
-            var g3 = buffer_read(copy,buffer_f32);
-            var s3 = buffer_read(copy,buffer_f32);
-			var ra3 = buffer_read(copy,buffer_f32);
-            var rb3 = buffer_read(copy,buffer_f32);
-            var rc3 = buffer_read(copy,buffer_f32);
-            var rd3 = buffer_read(copy,buffer_f32);
+            //var r3 = buffer_read(copy,buffer_f32);
+            //var m3 = buffer_read(copy,buffer_f32);
+            //var g3 = buffer_read(copy,buffer_f32);
+            //var s3 = buffer_read(copy,buffer_f32);
+			//var ra3 = buffer_read(copy,buffer_f32);
+            //var rb3 = buffer_read(copy,buffer_f32);
+            //var rc3 = buffer_read(copy,buffer_f32);
+            //var rd3 = buffer_read(copy,buffer_f32);
             
             ////////////SMOOTH NORMALS/////////////
             var s_nx1=nx1, s_ny1=ny1, s_nz1=nz1, s_nx2=nx2, s_ny2=ny2, s_nz2=nz2, s_nx3=nx3, s_ny3=ny3, s_nz3=nz3;
@@ -277,19 +277,23 @@ function u3d_model() constructor {
             if (ds_map_exists(m,"X|"+key3)) { s_nx3 = m[?"X|"+key3]/d3; s_ny3 = m[?"Y|"+key3]/d3; s_nz3 = m[?"Z|"+key3]/d3; }
             
             ////////////adjust smooth factor/////////////
-            nx1 = lerp(nx1,s_nx1,s1); ny1 = lerp(ny1,s_ny1,s1); nz1 = lerp(nz1,s_nz1,s1);
-            nx2 = lerp(nx2,s_nx2,s2); ny2 = lerp(ny2,s_ny2,s2); nz2 = lerp(nz2,s_nz2,s2);
-            nx3 = lerp(nx3,s_nx3,s3); ny3 = lerp(ny3,s_ny3,s3); nz3 = lerp(nz3,s_nz3,s3);
+			var ss = 1;
+			nx1 = lerp(nx1,s_nx1,ss); ny1 = lerp(ny1,s_ny1,ss); nz1 = lerp(nz1,s_nz1,ss);
+            nx2 = lerp(nx2,s_nx2,ss); ny2 = lerp(ny2,s_ny2,ss); nz2 = lerp(nz2,s_nz2,ss);
+            nx3 = lerp(nx3,s_nx3,ss); ny3 = lerp(ny3,s_ny3,ss); nz3 = lerp(nz3,s_nz3,ss);
+            //nx1 = lerp(nx1,s_nx1,s1); ny1 = lerp(ny1,s_ny1,s1); nz1 = lerp(nz1,s_nz1,s1);
+            //nx2 = lerp(nx2,s_nx2,s2); ny2 = lerp(ny2,s_ny2,s2); nz2 = lerp(nz2,s_nz2,s2);
+            //nx3 = lerp(nx3,s_nx3,s3); ny3 = lerp(ny3,s_ny3,s3); nz3 = lerp(nz3,s_nz3,s3);
 			
-            vertex_position_3d(new_index,x1,y1,z1); vertex_texcoord(new_index,u1,v1); vertex_normal(new_index,nx1,ny1,nz1); vertex_color(new_index,make_color_rgb(ca1,cb1,cc1),cd1/255); vertex_float4(new_index,r1,m1,g1,0); vertex_float4(new_index,ra1,rb1,rc1,0);
+            vertex_position_3d(new_index,x1,y1,z1); vertex_texcoord(new_index,u1,v1); vertex_normal(new_index,nx1,ny1,nz1); vertex_color(new_index,make_color_rgb(ca1,cb1,cc1),cd1/255); //vertex_float4(new_index,r1,m1,g1,0); vertex_float4(new_index,ra1,rb1,rc1,0);
             
-            vertex_position_3d(new_index,x2,y2,z2); vertex_texcoord(new_index,u2,v2); vertex_normal(new_index,nx2,ny2,nz2); vertex_color(new_index,make_color_rgb(ca2,cb2,cc2),cd2/255); vertex_float4(new_index,r2,m2,g2,0); vertex_float4(new_index,ra1,rb1,rc1,0);
+            vertex_position_3d(new_index,x2,y2,z2); vertex_texcoord(new_index,u2,v2); vertex_normal(new_index,nx2,ny2,nz2); vertex_color(new_index,make_color_rgb(ca2,cb2,cc2),cd2/255); //vertex_float4(new_index,r2,m2,g2,0); vertex_float4(new_index,ra1,rb1,rc1,0);
             
-            vertex_position_3d(new_index,x3,y3,z3); vertex_texcoord(new_index,u3,v3); vertex_normal(new_index,nx3,ny3,nz3); vertex_color(new_index,make_color_rgb(ca3,cb3,cc3),cd3/255); vertex_float4(new_index,r3,m3,g3,0); vertex_float4(new_index,ra1,rb1,rc1,0);
+            vertex_position_3d(new_index,x3,y3,z3); vertex_texcoord(new_index,u3,v3); vertex_normal(new_index,nx3,ny3,nz3); vertex_color(new_index,make_color_rgb(ca3,cb3,cc3),cd3/255); //vertex_float4(new_index,r3,m3,g3,0); vertex_float4(new_index,ra1,rb1,rc1,0);
         }
         vertex_delete_buffer(index);
         vertex_end(new_index);
-        if freeze vertex_freeze(new_index);
+        vertex_freeze(new_index);
         index = new_index;
         open = false;
         //////////////////////////////////
@@ -510,9 +514,9 @@ function u3d_camera(camera=view_camera[0]) constructor {
 	projection = matrix_build_projection_perspective(width/height,1,near,far);
 	
 	static set_view = function(x1,y1,z1,x2,y2,z2) {
-		x = x1; y = y1; z = z1;
+		//x = x1; y = y1; z = z1;
 		xlook = x2; ylook = y2; zlook = z2;
-		view = matrix_build_lookat(x,y,z,xlook,ylook,zlook,0,0,-1);
+		view = matrix_build_lookat(x1,y1,z1,xlook,ylook,zlook,0,0,-1);
 	}
 	
 	static set_projection = function(_type,_width,_height,_near,_far,_fov=undefined) {
@@ -545,7 +549,7 @@ function u3d_set_camera(camera,index=view_camera[0]) {
 	var _z = camera.z + dtan(camera.pitch)*dcos(camera.pitch) * camera.length;
 	
 	u3d_set_view(camera,_x,_y,_z,camera.x,camera.y,camera.z);
-	u3d_set_projection(camera,0,camera.width,camera.height,camera.near,camera.far);
+	u3d_set_projection(camera,0,camera.width/camera.height,1,camera.near,camera.far);
 	u3d_camera_update(camera,index);
 }
 
