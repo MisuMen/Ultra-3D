@@ -538,17 +538,12 @@ function u3d_set_view(camera,x1,y1,z1,x2,y2,z2) {
 	camera.set_view(x1,y1,z1,x2,y2,z2);
 }
 
-function u3d_set_projection(camera,type,width,height,near,far,fov=undefined){
+function u3d_set_projection(camera,type,width,height,near,far,fov=undefined) {
 	camera.set_projection(type,width,height,near,far,fov=undefined);
 }
 
 function u3d_set_camera(camera,index=view_camera[0]) {
-	
-	var _x = camera.x + dcos(camera.yaw) * dcos(camera.pitch) * camera.length;
-	var _y = camera.y - dsin(camera.yaw) * dcos(camera.pitch) * camera.length;
-	var _z = camera.z + dtan(camera.pitch)*dcos(camera.pitch) * camera.length;
-	
-	u3d_set_view(camera,_x,_y,_z,camera.x,camera.y,camera.z);
+	u3d_set_view(camera,camera.x,camera.y,camera.z,camera.xlook,camera.ylook,camera.zlook);
 	u3d_set_projection(camera,0,camera.width/camera.height,1,camera.near,camera.far);
 	u3d_camera_update(camera,index);
 }
@@ -557,4 +552,19 @@ function u3d_camera_update(camera,index=view_camera[0]) {
 	camera_set_view_mat(index,camera.view);
 	camera_set_proj_mat(index,camera.projection);
 	camera_apply(index);
+}
+	
+function u3d_camera_pan(camera,hsp,vsp,fsp) {
+		camera.xlook += dcos(camera.yaw) * dcos(camera.pitch) * hsp;
+		camera.ylook -= dsin(camera.yaw) * dcos(camera.pitch) * vsp;
+		camera.zlook += dtan(camera.pitch)*dcos(camera.pitch) * fsp;
+}
+
+function u3d_camera_rotate(camera,xrot,yrot,zrot) {
+	camera.yaw += zrot;
+	camera.pitch += yrot;
+	camera.roll += xrot;
+	camera.x = camera.xlook + dcos(camera.yaw) * dcos(camera.pitch) * camera.length;
+	camera.y = camera.ylook - dsin(camera.yaw) * dcos(camera.pitch) * camera.length;
+	camera.z = camera.zlook + dtan(camera.pitch)*dcos(camera.pitch) * camera.length;
 }
