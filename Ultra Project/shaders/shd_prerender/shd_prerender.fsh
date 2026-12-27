@@ -1,5 +1,6 @@
 varying vec2 v_vTexcoord;
 varying vec3 v_vNormal;
+varying vec3 v_lNormal;
 varying vec4 v_vColour;
 varying float v_fDepth;
 varying vec3 v_vPosition;
@@ -16,7 +17,7 @@ void main() {
 	else if (ftype < 2.) { gl_FragColor = vec4( v_vNormal * .5 + .5, 1. ); }
 	else if (ftype < 3.) { gl_FragColor = vec4( v_fDepth, 0.,0.,1. ); }
 	else if (ftype < 4.) { gl_FragColor = vec4( v_vPosition ,1. ); }
-	//else if (ftype < 4.) { gl_FragColor = vec4( v_vNormal * .5 + .5, 1. ); }
+	else if (ftype < 5.) { gl_FragColor = vec4( v_lNormal * .5 + .5, 1. ); }
 	//else if (ftype < 5.) { gl_FragColor = vec4( v_fDepth, 0.,0.,1. ); }
 	
 }

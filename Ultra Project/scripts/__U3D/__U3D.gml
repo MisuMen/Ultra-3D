@@ -138,6 +138,7 @@ function u3d_object() constructor {
 }
 
 ////////////////////////////////////////////////////////////////
+#region models
 function u3d_model() constructor {
     index = vertex_create_buffer();
     xorigin = 0;
@@ -377,7 +378,7 @@ function u3d_model_wall(ind,x1,y1,z1,x2,y2,z2,u,v) {
     ind.triangle(p2[0],p2[1],p2[2],u2,v2, p1[0],p1[1],p1[2],u2,v1, p4[0],p4[1],p4[2],u1,v1);
 }
 
-function d3d_model_block(ind,x1,y1,z1,x2,y2,z2,u,v) {
+function u3d_model_block(ind,x1,y1,z1,x2,y2,z2,u,v) {
 	u3d_model_wall(ind,x1,y1,z1,x1,y2,z2,u,v);
     u3d_model_wall(ind,x1,y2,z1,x2,y2,z2,u,v);
     u3d_model_wall(ind,x2,y2,z1,x2,y1,z2,u,v);
@@ -386,7 +387,7 @@ function d3d_model_block(ind,x1,y1,z1,x2,y2,z2,u,v) {
     u3d_model_floor(ind,x2,y1,z1,x1,y2,z1,u,v);
 }
 
-function d3d_model_block_uv(ind1,ind2,ind3,x1,y1,z1,x2,y2,z2,u1,v1,u2,v2,u3,v3) {
+function u3d_model_block_uv(ind1,ind2,ind3,x1,y1,z1,x2,y2,z2,u1,v1,u2,v2,u3,v3) {
     
     u3d_model_wall( ind1,x1,y1,z1,x1,y2,z2,u1,v1);
     u3d_model_wall( ind1,x1,y2,z1,x2,y2,z2,u1,v1);
@@ -396,7 +397,7 @@ function d3d_model_block_uv(ind1,ind2,ind3,x1,y1,z1,x2,y2,z2,u1,v1,u2,v2,u3,v3) 
     u3d_model_floor(ind3,x2,y1,z1,x1,y2,z1,u3,v3);
 }
 
-function d3d_model_cone(ind,x1,y1,z1,x2,y2,z2,xradius,yradius,u,v,steps) {
+function u3d_model_cone(ind,x1,y1,z1,x2,y2,z2,xradius,yradius,u,v,steps) {
     for(var i = 0; i < 360; i += 360/steps) {
         var _x1 = x1 + (dcos(i)*xradius);
         var _y1 = y1 - (dsin(i)*yradius);
@@ -415,7 +416,7 @@ function d3d_model_cone(ind,x1,y1,z1,x2,y2,z2,xradius,yradius,u,v,steps) {
     }
 }
 
-function d3d_model_cylinder(ind,x1,y1,z1,x2,y2,z2,radius1,radius2,u,v,steps) {
+function u3d_model_cylinder(ind,x1,y1,z1,x2,y2,z2,radius1,radius2,u,v,steps) {
 	//var ps = global.__D3D_SHADING;
     for(var i = 0; i < 360; i += 360/steps) {
         var _x1 = x2 + (dcos(i)*radius2);
@@ -455,7 +456,7 @@ function d3d_model_cylinder(ind,x1,y1,z1,x2,y2,z2,radius1,radius2,u,v,steps) {
     }
 }
 
-function d3d_model_ellipsoid(ind,x1,y1,z1,xradius,yradius,zradius,u,v,steps) {
+function u3d_model_ellipsoid(ind,x1,y1,z1,xradius,yradius,zradius,u,v,steps) {
     for(var i = 0; i < 360; i += 360/steps) {
 		for(var j = -90; j < 90; j += 180/steps) {
 			var _x1 = x1 + (dcos(i)*dcos(j+(180/steps))*xradius);
@@ -489,8 +490,9 @@ function d3d_model_ellipsoid(ind,x1,y1,z1,xradius,yradius,zradius,u,v,steps) {
 		}
     }
 }
-
-//////////////////////////////////////////////////////////////////
+#endregion
+////////////////////////////////////////////////////////////////
+#region textures
 function u3d_texture(tex=undefined) constructor {
     index = tex;
     lod = [];
@@ -507,8 +509,9 @@ function u3d_texture_sprite(tex,spr,img) {
 function u3d_texture_surface(tex,surf) {
 	tex.index = surface_get_texture(surf);
 }
-
-//////////////////////////////////////////////////////////////////
+#endregion
+////////////////////////////////////////////////////////////////
+#region camera
 function u3d_camera(camera=view_camera[0]) constructor {
     index = camera;
 	
@@ -606,7 +609,7 @@ function u3d_camera_rotate(camera,xrot,yrot,zrot) {
 	camera.z = camera.zlook + dtan(camera.pitch)*dcos(camera.pitch) * camera.length;
 }
 
-//////////////////////////////////////////////////////////////////
+/////////////
 function u3d_camera_set_albedo(camera) {
 	if !surface_exists(camera.albedo) camera.albedo = surface_create(camera.width,camera.height);
 	surface_set_target(camera.albedo);
@@ -655,4 +658,21 @@ function u3d_camera_set_positionmap(camera) {
 	event_perform(ev_draw,ev_draw_normal);
 	shader_reset()
 	surface_reset_target();
+}
+#endregion
+////////////////////////////////////////////////////////////////
+function u3d_light() constructor {
+	x = 0;
+	y = 0;
+	z = 0;
+	length = 1;
+	
+	shape = undefined;
+}
+
+function u3d_light_set(ind,x,y,z,size) {
+	ind.x = x;
+	ind.y = y;
+	ind.z = z;
+	ind.length = size;
 }
