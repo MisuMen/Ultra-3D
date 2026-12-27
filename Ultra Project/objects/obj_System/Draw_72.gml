@@ -1,0 +1,2 @@
+u3d_camera_set_normalmap(cam);
+u3d_camera_set_depthmap(cam);

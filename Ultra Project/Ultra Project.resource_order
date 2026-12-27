@@ -3,6 +3,7 @@
   "ResourceOrderSettings":[
     {"name":"obj_System","order":2,"path":"objects/obj_System/obj_System.yy",},
     {"name":"__U3D","order":1,"path":"scripts/__U3D/__U3D.yy",},
+    {"name":"shd_prerender","order":4,"path":"shaders/shd_prerender/shd_prerender.yy",},
     {"name":"sprTX","order":3,"path":"sprites/sprTX/sprTX.yy",},
   ],
 }

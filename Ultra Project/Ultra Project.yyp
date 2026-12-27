@@ -22,6 +22,7 @@
     {"id":{"name":"obj_System","path":"objects/obj_System/obj_System.yy",},},
     {"id":{"name":"Room1","path":"rooms/Room1/Room1.yy",},},
     {"id":{"name":"__U3D","path":"scripts/__U3D/__U3D.yy",},},
+    {"id":{"name":"shd_prerender","path":"shaders/shd_prerender/shd_prerender.yy",},},
     {"id":{"name":"sprTX","path":"sprites/sprTX/sprTX.yy",},},
   ],
   "resourceType":"GMProject",

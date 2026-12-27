@@ -10,4 +10,3 @@ world = new u3d_model();
 u3d_model_begin(world);
 u3d_model_floor(world,0,0,0,512,512,0,32,32);
 u3d_model_end(world);
-

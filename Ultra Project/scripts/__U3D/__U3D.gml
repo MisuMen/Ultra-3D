@@ -513,6 +513,10 @@ function u3d_camera(camera=view_camera[0]) constructor {
 	view = matrix_build_lookat(x,y,z,xlook,ylook,zlook,0,0,-1);
 	projection = matrix_build_projection_perspective(width/height,1,near,far);
 	
+	depthmap = undefined;
+	normalmap = undefined;
+	positionmap = undefined;
+	
 	static set_view = function(x1,y1,z1,x2,y2,z2) {
 		//x = x1; y = y1; z = z1;
 		xlook = x2; ylook = y2; zlook = z2;
@@ -581,3 +585,56 @@ function u3d_camera_rotate(camera,xrot,yrot,zrot) {
 	camera.z = camera.zlook + dtan(camera.pitch)*dcos(camera.pitch) * camera.length;
 }
 
+//////////////////////////////////////////////////////////////////
+function u3d_get_albedo(camera) {
+	var _s = surface_create(camera.width,camera.height);
+	surface_set_target(_s);
+	draw_clear_alpha(0,0);
+	u3d_camera_update(camera);
+	
+	event_user(0);
+	
+	surface_reset_target();
+	
+	return _s;
+}
+
+function u3d_camera_set_normalmap(camera) {
+	if !surface_exists(camera.normalmap) camera.normalmap = surface_create(camera.width,camera.height,surface_r32float);
+	surface_set_target(camera.normalmap);
+	draw_clear_alpha(0,0);
+	u3d_camera_update(camera);
+	shader_set(shd_prerender);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"ftype"),1.);
+	//event_user(0);
+	event_perform(ev_draw,ev_draw_normal);
+	shader_reset()
+	surface_reset_target();
+}
+
+function u3d_camera_set_depthmap(camera) {
+	if !surface_exists(camera.depthmap) camera.depthmap = surface_create(camera.width,camera.height,surface_r32float);
+	
+	surface_set_target(camera.depthmap);
+	draw_clear_alpha(0,0);
+	u3d_camera_update(camera);
+	shader_set(shd_prerender);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"ftype"),2.);
+	//event_user(0);
+	event_perform(ev_draw,ev_draw_normal);
+	shader_reset()
+	surface_reset_target();
+}
+
+function u3d_camera_set_positionmap(camera) {
+	if !surface_exists(camera.positionmap) camera.positionmap = surface_create(camera.width,camera.height,surface_rgba32float);
+	surface_set_target(camera.positionmap);
+	draw_clear_alpha(0,0);
+	u3d_camera_update(camera);
+	shader_set(shd_prerender);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"ftype"),3.);
+	//event_user(0);
+	event_perform(ev_draw,ev_draw_normal);
+	shader_reset()
+	surface_reset_target();
+}
