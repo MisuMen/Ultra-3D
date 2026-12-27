@@ -498,9 +498,9 @@ function u3d_camera(camera=view_camera[0]) constructor {
     yaw = 0;
 	pitch = 0;
 	roll = 0;
-	xlook = 0;
-	ylook = 0;
-	zlook = 9;
+	xlook = x;
+	ylook = y;
+	zlook = z;
 	
 	width = camera_get_view_width(camera);
 	height = camera_get_view_height(camera);
@@ -554,6 +554,18 @@ function u3d_camera_update(camera,index=view_camera[0]) {
 	camera_apply(index);
 }
 	
+function u3d_camera_position(camera,x,y,z) {
+	camera.xlook = x;
+	camera.ylook = y;
+	camera.zlook = z;
+}
+
+function u3d_camera_rotation(camera,xrot,yrot,zrot) {
+	camera.yaw = zrot;
+	camera.pitch = yrot;
+	camera.roll = xrot;
+}
+
 function u3d_camera_pan(camera,hsp,vsp,fsp) {
 		camera.xlook += dcos(camera.yaw) * dcos(camera.pitch) * hsp;
 		camera.ylook -= dsin(camera.yaw) * dcos(camera.pitch) * vsp;
@@ -568,3 +580,4 @@ function u3d_camera_rotate(camera,xrot,yrot,zrot) {
 	camera.y = camera.ylook - dsin(camera.yaw) * dcos(camera.pitch) * camera.length;
 	camera.z = camera.zlook + dtan(camera.pitch)*dcos(camera.pitch) * camera.length;
 }
+
