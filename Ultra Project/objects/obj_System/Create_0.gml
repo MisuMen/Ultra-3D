@@ -1,9 +1,9 @@
-u3d_enable(true);
-
 cam = new u3d_camera();
 u3d_camera_position(cam,x,y,100);
 cam.pitch = 35;
 cam.length = 300;
+
+u3d_enable(true,cam);
 
 world = new u3d_model();
 

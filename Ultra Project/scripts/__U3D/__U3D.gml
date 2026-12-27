@@ -47,8 +47,9 @@ global.__u3d_format_max = vertex_format_end();
 #endregion
 
 ///////////////////////////////////////////////////////////////
-function u3d_enable(enable) {
+function u3d_enable(enable,camera) {
     u3d.on = enable;
+	var c = camera.index;
     gpu_set_ztestenable(enable ? u3d.hidden : false);
     gpu_set_zwriteenable(enable ? u3d.hidden : false);
     gpu_set_tex_mip_enable(enable ? u3d.aniso : cull_noculling);
@@ -57,10 +58,27 @@ function u3d_enable(enable) {
         gpu_set_cullmode(u3d.culling ? cull_clockwise : cull_noculling);
         gpu_set_tex_mip_filter(u3d.aniso ? tf_anisotropic : tf_point);
         gpu_set_tex_max_mip(u3d.aniso ? 16 : 0);
+		
+		camera_set_view_mat(c,camera.view);
+		camera_set_proj_mat(c,camera.projection);
+		camera_apply(c);
+		matrix_set(matrix_world,matrix_build_identity());
+		
     } else {
         gpu_set_cullmode(cull_noculling);
         gpu_set_tex_mip_filter(tf_point);
         gpu_set_tex_max_mip(0);
+		
+		var cw = camera_get_view_width(c);
+		var ch = camera_get_view_height(c);
+		var cx = camera_get_view_x(c);
+		var cy = camera_get_view_y(c);
+		
+		camera_set_view_mat(c,matrix_build_lookat(cx+(cw/2),cy+(ch/2),-1,cx+(cw/2),cy+(ch/2),1,0,1,0));
+		camera_set_proj_mat(c,matrix_build_projection_ortho(cw,ch,1,32000));
+		camera_apply(c);
+		
+		matrix_set(matrix_world,matrix_build_identity());
     }
 }
 
@@ -492,7 +510,9 @@ function u3d_texture_surface(tex,surf) {
 
 //////////////////////////////////////////////////////////////////
 function u3d_camera(camera=view_camera[0]) constructor {
-    x = 0;
+    index = camera;
+	
+	x = 0;
     y = 0;
     z = 9;
     yaw = 0;
@@ -501,6 +521,7 @@ function u3d_camera(camera=view_camera[0]) constructor {
 	xlook = x;
 	ylook = y;
 	zlook = z;
+	
 	
 	width = camera_get_view_width(camera);
 	height = camera_get_view_height(camera);
@@ -513,6 +534,7 @@ function u3d_camera(camera=view_camera[0]) constructor {
 	view = matrix_build_lookat(x,y,z,xlook,ylook,zlook,0,0,-1);
 	projection = matrix_build_projection_perspective(width/height,1,near,far);
 	
+	albedo = undefined;
 	depthmap = undefined;
 	normalmap = undefined;
 	positionmap = undefined;
@@ -524,8 +546,7 @@ function u3d_camera(camera=view_camera[0]) constructor {
 	}
 	
 	static set_projection = function(_type,_width,_height,_near,_far,_fov=undefined) {
-		width = _width;
-		height = _height;
+		
 		near = _near;
 		far = _far;
 		fov = _fov;
@@ -586,26 +607,23 @@ function u3d_camera_rotate(camera,xrot,yrot,zrot) {
 }
 
 //////////////////////////////////////////////////////////////////
-function u3d_get_albedo(camera) {
-	var _s = surface_create(camera.width,camera.height);
-	surface_set_target(_s);
-	draw_clear_alpha(0,0);
+function u3d_camera_set_albedo(camera) {
+	if !surface_exists(camera.albedo) camera.albedo = surface_create(camera.width,camera.height);
+	surface_set_target(camera.albedo);
+	draw_clear_alpha(0,1);
 	u3d_camera_update(camera);
-	
 	event_user(0);
-	
+	event_perform(ev_draw,ev_draw_normal);
 	surface_reset_target();
-	
-	return _s;
 }
 
 function u3d_camera_set_normalmap(camera) {
-	if !surface_exists(camera.normalmap) camera.normalmap = surface_create(camera.width,camera.height,surface_r32float);
+	if !surface_exists(camera.normalmap) camera.normalmap = surface_create(camera.width,camera.height);
 	surface_set_target(camera.normalmap);
 	draw_clear_alpha(0,0);
 	u3d_camera_update(camera);
 	shader_set(shd_prerender);
-	shader_set_uniform_f(shader_get_uniform(shd_prerender,"ftype"),1.);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"ftype"),1.1);
 	//event_user(0);
 	event_perform(ev_draw,ev_draw_normal);
 	shader_reset()
