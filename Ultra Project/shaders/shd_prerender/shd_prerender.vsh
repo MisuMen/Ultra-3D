@@ -10,7 +10,7 @@ varying vec4 v_vColour;
 varying float v_fDepth;
 varying vec3 v_vPosition;
 
-//uniform float vtype;
+uniform float vtype;
 
 void main() {
     gl_Position = gm_Matrices[MATRIX_WORLD_VIEW_PROJECTION] * vec4( in_Position, 1.);

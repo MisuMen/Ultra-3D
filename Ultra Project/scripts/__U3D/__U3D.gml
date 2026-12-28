@@ -50,6 +50,7 @@ global.__u3d_format_max = vertex_format_end();
 function u3d_enable(enable,camera) {
     u3d.on = enable;
 	var c = camera.index;
+	gpu_set_texrepeat(true);
     gpu_set_ztestenable(enable ? u3d.hidden : false);
     gpu_set_zwriteenable(enable ? u3d.hidden : false);
     gpu_set_tex_mip_enable(enable ? u3d.aniso : cull_noculling);
@@ -296,7 +297,7 @@ function u3d_model() constructor {
             if (ds_map_exists(m,"X|"+key3)) { s_nx3 = m[?"X|"+key3]/d3; s_ny3 = m[?"Y|"+key3]/d3; s_nz3 = m[?"Z|"+key3]/d3; }
             
             ////////////adjust smooth factor/////////////
-			var ss = 1;
+			var ss = 0;
 			nx1 = lerp(nx1,s_nx1,ss); ny1 = lerp(ny1,s_ny1,ss); nz1 = lerp(nz1,s_nz1,ss);
             nx2 = lerp(nx2,s_nx2,ss); ny2 = lerp(ny2,s_ny2,ss); nz2 = lerp(nz2,s_nz2,ss);
             nx3 = lerp(nx3,s_nx3,ss); ny3 = lerp(ny3,s_ny3,ss); nz3 = lerp(nz3,s_nz3,ss);
@@ -370,10 +371,10 @@ function u3d_model_floor(ind,x1,y1,z1,x2,y2,z2,u,v) {
 
 function u3d_model_wall(ind,x1,y1,z1,x2,y2,z2,u,v) {
     var u1 = 0, v1 = 0, u2 = u, v2 = v;
-	var p1 = matrix_transform_vertex(global.__u3d_mat,x1,y1,z1);
-	var p2 = matrix_transform_vertex(global.__u3d_mat,x1,y2,z1);
+	var p1 = matrix_transform_vertex(global.__u3d_mat,x1,y1,z2);
+	var p2 = matrix_transform_vertex(global.__u3d_mat,x1,y1,z1);
 	var p3 = matrix_transform_vertex(global.__u3d_mat,x2,y2,z1);
-	var p4 = matrix_transform_vertex(global.__u3d_mat,x2,y1,z1);
+	var p4 = matrix_transform_vertex(global.__u3d_mat,x2,y2,z2);
     ind.triangle(p4[0],p4[1],p4[2],u1,v1, p3[0],p3[1],p3[2],u1,v2, p2[0],p2[1],p2[2],u2,v2); 
     ind.triangle(p2[0],p2[1],p2[2],u2,v2, p1[0],p1[1],p1[2],u2,v1, p4[0],p4[1],p4[2],u1,v1);
 }
@@ -541,6 +542,8 @@ function u3d_camera(camera=view_camera[0]) constructor {
 	depthmap = undefined;
 	normalmap = undefined;
 	positionmap = undefined;
+	lightmap = undefined;
+	surface = undefined;
 	
 	static set_view = function(x1,y1,z1,x2,y2,z2) {
 		//x = x1; y = y1; z = z1;
@@ -626,7 +629,8 @@ function u3d_camera_set_normalmap(camera) {
 	draw_clear_alpha(0,0);
 	u3d_camera_update(camera);
 	shader_set(shd_prerender);
-	shader_set_uniform_f(shader_get_uniform(shd_prerender,"ftype"),1.1);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"vtype"),0.);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"ftype"),1.);
 	//event_user(0);
 	event_perform(ev_draw,ev_draw_normal);
 	shader_reset()
@@ -640,8 +644,8 @@ function u3d_camera_set_depthmap(camera) {
 	draw_clear_alpha(0,0);
 	u3d_camera_update(camera);
 	shader_set(shd_prerender);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"vtype"),0.);
 	shader_set_uniform_f(shader_get_uniform(shd_prerender,"ftype"),2.);
-	//event_user(0);
 	event_perform(ev_draw,ev_draw_normal);
 	shader_reset()
 	surface_reset_target();
@@ -653,20 +657,64 @@ function u3d_camera_set_positionmap(camera) {
 	draw_clear_alpha(0,0);
 	u3d_camera_update(camera);
 	shader_set(shd_prerender);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"vtype"),0.);
 	shader_set_uniform_f(shader_get_uniform(shd_prerender,"ftype"),3.);
-	//event_user(0);
 	event_perform(ev_draw,ev_draw_normal);
 	shader_reset()
 	surface_reset_target();
 }
+
+function u3d_camera_set_lightmap(camera) {
+	if !surface_exists(camera.lightmap) camera.lightmap = surface_create(camera.width,camera.height,surface_rgba32float);
+	
+	surface_set_target(camera.lightmap);
+	draw_clear_alpha(0,0);
+	u3d_camera_update(camera);
+	shader_set(shd_prerender);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"vtype"),0.);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"ftype"),8.);
+	event_user(0);
+	shader_reset();
+	surface_reset_target();
+	
+	var _temp = surface_create(camera.width,camera.height,surface_rgba32float);
+	
+	surface_set_target(_temp);
+	draw_clear_alpha(0,0);
+	u3d_camera_update(camera);
+	shader_set(shd_prerender);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"vtype"),1.);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"ftype"),8.);
+	event_user(0);
+	shader_reset();
+	surface_reset_target();
+	
+	u3d_enable(false,camera);
+	
+	surface_set_target(camera.lightmap);
+	shader_set(shd_prerender);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"vtype"),0.);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"ftype"),9.);
+	draw_surface(_temp,0,0);
+	shader_reset();
+	surface_reset_target();
+	
+	surface_free(_temp);
+	u3d_enable(true,camera);
+}
+	
+function u3d_camera_light_apply(camera) {
+	
+}
+
 #endregion
 ////////////////////////////////////////////////////////////////
 function u3d_light() constructor {
 	x = 0;
 	y = 0;
 	z = 0;
-	length = 1;
 	
+	length = 1;
 	shape = undefined;
 }
 
@@ -676,3 +724,93 @@ function u3d_light_set(ind,x,y,z,size) {
 	ind.z = z;
 	ind.length = size;
 }
+	
+/////////////////////////////////////////////////////////////////
+#region other
+function u3d_point_direction(x1,y1,z1,x2,y2,z2) {
+	var length = point_distance_3d(x1,y1,z1,x2,y2,z2);
+	var normal_x = (x2-x1)/length;
+	var normal_y = (y2-y1)/length;
+	var normal_z = (z2-z1)/length;
+	var yaw = darctan2(normal_y,-normal_x)+180;
+	var pitch = darcsin(normal_z);
+
+	return [yaw,pitch];
+}
+
+function u3d_lengthdir_x(_len,_yaw,_pitch) {
+	return dcos(_yaw) * dcos(_pitch) * _len;
+}
+
+function u3d_lengthdir_y(_len,_yaw,_pitch) {
+	return -dsin(_yaw) * dcos(_pitch) * _len;
+}
+
+function u3d_lengthdir_z(_len,_pitch) {
+	return dtan(_pitch) * dcos(_pitch) * _len;
+}
+	
+function u3d_place_meeting(_x,_y,_z,obj) {
+	if !variable_instance_exists(self,"bb_top") exit;
+	
+	//self boundary
+	var bz1 = obj.z + obj.bb_bottom;
+	var bz2 = obj.z + obj.bb_top;
+	
+	for(var i = 0; i < instance_number(obj.object); i++) {
+		var _i = instance_find(obj.object,i);
+		
+		if variable_instance_exists(_i,"bb_top") {
+			
+			//other boundary
+			var iz1 = _i.z + _i.bb_bottom;
+			var iz2 = _i.z + _i.bb_top;
+			
+			//me
+			var az1 = bz1+(_z<0?_z:0);
+			var az2 = bz2+(_z>0?_z:0);
+	
+			var cz1 = (az1 <= iz2 && az1 >= iz1)||(az2 <= iz2 && az2 >= iz1);
+			var cz2 = (iz1 <= az2 && iz1 >= az1)||(iz2 <= az2 && iz2 >= az1);
+			
+			if (place_meeting(x+_x,y+_y,obj) && (cz1|cz2)) return true;
+		}
+	}
+	return false;
+}
+
+function d3d_collide(dx,dy,dz,obj,num_iterations=2) {
+	var k = .0001, steep = num_iterations;
+	if (u3d_place_meeting(dx,0,0,obj)) {
+		while( not u3d_place_meeting(sign(dx)*k,0,0,obj) ) { x+=sign(dx)*k; } 
+		
+		if (not u3d_place_meeting(sign(dx)*k, steep,0,obj)) { 
+			while(u3d_place_meeting(sign(dx)*k, k,0,obj)) {y+=k;} x+=sign(dx)*k;
+		}
+		else if (not u3d_place_meeting(sign(dx)*k,-steep,0,obj)) { 
+			while(u3d_place_meeting(sign(dx)*k,-k,0,obj)) {y-=k;} x+=sign(dx)*k;
+		}
+		
+		hspeed = 0;
+	}
+
+	if (u3d_place_meeting(0,dy,0,obj)) {
+		while( not u3d_place_meeting(0,sign(dy)*k,0,obj) ) { y+=sign(dy)*k; } 
+		
+		if (not u3d_place_meeting(steep,sign(dy)*k,0,obj)) {
+			while(u3d_place_meeting(k,sign(dy)*k,0,obj)) {x+=k;} y+=sign(dy)*k;
+		}
+		else if (not u3d_place_meeting(-steep,sign(dy)*k,0,obj)) {
+			while(u3d_place_meeting(-k,sign(dy)*k,0,obj)) {x-=k;} y+=sign(dy)*k;
+		}
+		
+		vspeed = 0;
+	}
+
+	if (u3d_place_meeting(0,0,dz,obj)) {
+		while( not u3d_place_meeting(0,0,sign(dz)*k,obj) ) { z+=sign(dz)*k; } 
+		
+		dz = 0;
+	}
+}
+#endregion
