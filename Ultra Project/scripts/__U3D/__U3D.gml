@@ -297,7 +297,7 @@ function u3d_model() constructor {
             if (ds_map_exists(m,"X|"+key3)) { s_nx3 = m[?"X|"+key3]/d3; s_ny3 = m[?"Y|"+key3]/d3; s_nz3 = m[?"Z|"+key3]/d3; }
             
             ////////////adjust smooth factor/////////////
-			var ss = 0;
+			var ss = 1;
 			nx1 = lerp(nx1,s_nx1,ss); ny1 = lerp(ny1,s_ny1,ss); nz1 = lerp(nz1,s_nz1,ss);
             nx2 = lerp(nx2,s_nx2,ss); ny2 = lerp(ny2,s_ny2,ss); nz2 = lerp(nz2,s_nz2,ss);
             nx3 = lerp(nx3,s_nx3,ss); ny3 = lerp(ny3,s_ny3,ss); nz3 = lerp(nz3,s_nz3,ss);
@@ -543,7 +543,7 @@ function u3d_camera(camera=view_camera[0]) constructor {
 	normalmap = undefined;
 	positionmap = undefined;
 	lightmap = undefined;
-	surface = undefined;
+	scene = undefined;
 	
 	static set_view = function(x1,y1,z1,x2,y2,z2) {
 		//x = x1; y = y1; z = z1;
@@ -671,13 +671,13 @@ function u3d_camera_set_lightmap(camera) {
 	draw_clear_alpha(0,0);
 	u3d_camera_update(camera);
 	shader_set(shd_prerender);
-	shader_set_uniform_f(shader_get_uniform(shd_prerender,"vtype"),0.);
+	shader_set_uniform_f(shader_get_uniform(shd_prerender,"vtype"),1.);
 	shader_set_uniform_f(shader_get_uniform(shd_prerender,"ftype"),8.);
-	event_user(0);
+	event_user(4);
 	shader_reset();
 	surface_reset_target();
 	
-	var _temp = surface_create(camera.width,camera.height,surface_rgba32float);
+	/*var _temp = surface_create(camera.width,camera.height,surface_rgba32float);
 	
 	surface_set_target(_temp);
 	draw_clear_alpha(0,0);
@@ -700,11 +700,21 @@ function u3d_camera_set_lightmap(camera) {
 	surface_reset_target();
 	
 	surface_free(_temp);
-	u3d_enable(true,camera);
+	u3d_enable(true,camera);*/
 }
 	
 function u3d_camera_light_apply(camera) {
+	if !surface_exists(camera.scene) camera.scene = surface_create(camera.width,camera.height);
 	
+	surface_set_target(camera.scene); 
+	shader_set(shd_lighting);
+	shader_set_uniform_matrix_array(shader_get_uniform(shader_current(),"mView"),camera.view);
+	shader_set_uniform_matrix_array(shader_get_uniform(shader_current(),"mProj"),camera.projection);
+	texture_set_stage(shader_get_sampler_index(shader_current(),"lightmap"),surface_get_texture(camera.lightmap));
+	texture_set_stage(shader_get_sampler_index(shader_current(),"depthmap"),surface_get_texture(camera.depthmap));
+	draw_surface(camera.normalmap,0,0);
+	shader_reset();
+	surface_reset_target();
 }
 
 #endregion
@@ -723,6 +733,7 @@ function u3d_light_set(ind,x,y,z,size) {
 	ind.y = y;
 	ind.z = z;
 	ind.length = size;
+	
 }
 	
 /////////////////////////////////////////////////////////////////

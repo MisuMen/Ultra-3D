@@ -20,4 +20,11 @@ void main() {
 	v_vPosition = (gm_Matrices[MATRIX_WORLD] * vec4( in_Position, 1.)).xyz;
     v_vColour = in_Colour;
     v_vTexcoord = in_TextureCoord;
+	
+	if (vtype > 0.) {
+		vec3 expand = (in_Position + (normalize(in_Normal) * 32.));
+		gl_Position = gm_Matrices[MATRIX_WORLD_VIEW_PROJECTION] * vec4( expand, 1.);
+		v_fDepth = (gm_Matrices[MATRIX_WORLD_VIEW] * vec4( expand, 1.)).z;
+		v_vPosition = (gm_Matrices[MATRIX_WORLD] * vec4( expand, 1.)).xyz;
+	}
 }

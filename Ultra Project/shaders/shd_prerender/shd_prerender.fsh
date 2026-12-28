@@ -28,7 +28,7 @@ void main() {
     
 	if (texture2D( gm_BaseTexture, v_vTexcoord ).a < .1) discard;
 	
-	if (ftype < 1.) { gl_FragColor = v_vColour * texture2D( gm_BaseTexture, v_vTexcoord ); }
+	if (ftype < 1.) { }
 	else if (ftype < 2.) { gl_FragColor = vec4( v_vNormal * .5 + .5, 1. ); }
 	else if (ftype < 3.) { gl_FragColor = vec4( v_fDepth, 0.,0.,1. ); }
 	else if (ftype < 4.) { gl_FragColor = vec4( v_vPosition ,1. ); }
@@ -50,7 +50,6 @@ void main() {
 			n = cm_convert(l,n,e);
 			o = max(o,e);
 		}
-		
 		gl_FragColor = vec4(n,0.,0.,1.);
 	}
 }

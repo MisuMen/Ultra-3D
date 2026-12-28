@@ -1,0 +1,1 @@
+u3d_model_draw(bulb,255,255,24,-1);
