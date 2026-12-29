@@ -28,7 +28,7 @@ void main() {
     
 	if (texture2D( gm_BaseTexture, v_vTexcoord ).a < .1) discard;
 	
-	if (ftype < 1.) { }
+	if (ftype < 1.) {  }
 	else if (ftype < 2.) { gl_FragColor = vec4( v_vNormal * .5 + .5, 1. ); }
 	else if (ftype < 3.) { gl_FragColor = vec4( v_fDepth, 0.,0.,1. ); }
 	else if (ftype < 4.) { gl_FragColor = vec4( v_vPosition ,1. ); }
@@ -41,10 +41,9 @@ void main() {
 		float o = 0.;
 		float bias = 2.;
 		
-		for(int l = 0; l < 3; l++) {
+		for(int l = 0; l < 1; l++) {
 			
 			float dist = 0.;
-			
 			float e = (dist < 1. - bias ? 1. : 0.);
 			
 			n = cm_convert(l,n,e);

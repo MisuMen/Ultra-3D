@@ -3,6 +3,7 @@ varying vec2 v_vTexcoord;
 uniform mat4 mView;
 uniform mat4 mProj;
 uniform sampler2D lightmap;
+uniform sampler2D depthmap;
 
 /////////////////////////////////////////////////////////////////////////////////////
 float dm_get(int index, float n) { return mod(floor(n/pow(2.,float(index))),2.); }
