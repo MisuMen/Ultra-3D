@@ -6,7 +6,7 @@ uniform sampler2D lightmap;
 uniform sampler2D depthmap;
 
 /////////////////////////////////////////////////////////////////////////////////////
-float dm_get(int index, float n) { return mod(floor(n/pow(2.,float(index))),2.); }
+float cm_decode(int index, float n) { return mod(floor(n/pow(2.,float(index))),2.); }
 
 /////////////////////////////////////////////////////////////////////////////////////
 vec3 viewPosition() { return -(mView[3] * mView).xyz; }
@@ -35,5 +35,33 @@ vec3 depthToPosition(float depth, vec2 uv) {
 //////////////////////////////////////////////////////////////////////////////////////
 void main()
 {
+	vec4 lightscene = texture2D(lightmap,v_vTexcoord);
+	
+	if (lightscene.a < .1) discard;
+	
+	vec4 color = vec4(0.);
+	
+	float c = 0.;
+	for(int l = 0; l < 16; l++) {
+			float d = cm_decode(l,lightsource.r);
+			
+			if (d > 0.) {
+				//perform light rendering
+				vec4 lp = lightpos[l].xyzw;
+				vec4 lc = lightcol[l].rgba;
+				
+				//find the 3d position of the edge according to where the eye meets the light source
+				
+				//check if there is no occlusion within the sight of that position
+				
+				//perform color gradience
+				color += mix(lc,vec4(0.),p-lp);
+				
+				c+=1.;
+			}
+			
+	}
+	color.rgb /= c;
+	color.a = min(color.a,1.);
     gl_FragColor = v_vColour * texture2D( gm_BaseTexture, v_vTexcoord );
 }
